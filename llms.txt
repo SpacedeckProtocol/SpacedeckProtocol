@@ -1,0 +1,15 @@
+# Spacedeck Protocol Documentation
+
+> The execution infrastructure for autonomous agents on the Solana Virtual Machine (SVM).
+
+This file provides an index of key documentation for AI agents and developers, following the [llmstxt.org](https://llmstxt.org) standard.
+
+## Core Integration Paths
+
+- [Quickstart Guide](/README.md#quick-start): Immediate integration pathways for Eliza, Zerebro, and SDK consumers.
+- [Solana Program (Anchor)](/packages/contracts/anchor): Technical reference for the SVM settlement logic.
+- [Python SDK](/packages/sdk-python/README.md): API reference for the Python execution harness.
+
+## Developer Resources
+
+- [Full Context](/llms-full.txt): Comprehensive aggregate of all documentation for deep model ingestion.

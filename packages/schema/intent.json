@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExecutionRequest",
+  "description": "Signed execution request envelope for the Spacedeck Kinetic Heart. Aligned with services/engine/src/lib.rs V6.0.",
+  "type": "object",
+  "properties": {
+    "payload": {
+      "type": "object",
+      "description": "The institutional intent.",
+      "properties": {
+        "intent_id": {
+          "type": "string",
+          "description": "Unique identifier for the intent."
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Identifier of the agent issuing the intent."
+        },
+        "execution_params": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": ["SWAP", "LP_DEPOSIT", "LP_WITHDRAW"],
+              "description": "The execution action."
+            },
+            "asset_in": {
+              "type": "string",
+              "description": "Input asset symbol (e.g. USDC)."
+            },
+            "asset_out": {
+              "type": "string",
+              "description": "Output asset symbol (e.g. SOL)."
+            },
+            "amount_in_base": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Amount in base units."
+            },
+            "max_slippage_bps": {
+              "type": "integer",
+              "default": 25,
+              "description": "Maximum slippage in basis points."
+            },
+            "target_dex_route": {
+              "type": "string",
+              "default": "JUPITER_V1",
+              "description": "DEX adapter to route through."
+            }
+          },
+          "required": ["action", "asset_in", "asset_out", "amount_in_base"]
+        },
+        "authorization": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "default": "PDA_DELEGATION",
+              "description": "PDA_DELEGATION — on-chain budget enforcement."
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "default": 1000
+            }
+          }
+        }
+      },
+      "required": ["intent_id", "agent_id", "execution_params"]
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^ed25519:.+$",
+      "description": "Agent Ed25519 signature with ed25519: prefix."
+    }
+  },
+  "required": ["payload", "signature"]
+}

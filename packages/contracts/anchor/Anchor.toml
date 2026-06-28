@@ -1,0 +1,18 @@
+[programs.localnet]
+spacedeck_program = "5JGNugcpfqeyF9Dbj8GyQxqv8ABJKGZzN22kbuypFWXe"
+
+[programs.devnet]
+spacedeck_program = "5JGNugcpfqeyF9Dbj8GyQxqv8ABJKGZzN22kbuypFWXe"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "echo 'No tests defined yet'"
+
+[test]
+startup_wait = 60000

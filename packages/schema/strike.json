@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExecutionRequest",
+  "description": "Signed execution request envelope for the Spacedeck Kinetic Heart.",
+  "type": "object",
+  "properties": {
+    "payload": {
+      "$ref": "./intent.json"
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^ed25519:.+$",
+      "description": "Agent Ed25519 signature with ed25519: prefix."
+    }
+  },
+  "required": ["payload", "signature"]
+}

@@ -1,0 +1,31 @@
+version: '3.8'
+
+# Spacedeck Protocol: 2-Service Architecture (Engine + Socket)
+
+services:
+  universal-socket:
+    build: ./services/api
+    ports:
+      - "8005:8005"
+    environment:
+      - KINETIC_ENGINE_URL=http://kinetic-heart:8080
+      - SPACEDECK_ENVIRONMENT=PHYSICAL_MAINNET
+    depends_on:
+      - kinetic-heart
+    networks:
+      - spacedeck-fabric
+
+  kinetic-heart:
+    build: ./services/engine
+    ports:
+      - "8080:8080"
+    environment:
+      - SVM_RPC_URL=${SOLANA_RPC_URL:-https://api.mainnet-beta.solana.com}
+      - JITO_BLOCK_ENGINE_URL=${JITO_BLOCK_ENGINE_URL:-https://mainnet.block-engine.jito.wtf/api/v1/bundles}
+      - MANIFOLD_LOCK=SECURE_ED25519
+    networks:
+      - spacedeck-fabric
+
+networks:
+  spacedeck-fabric:
+    driver: bridge

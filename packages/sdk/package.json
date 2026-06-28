@@ -1,0 +1,19 @@
+{
+  "name": "@spacedeck/sdk",
+  "version": "6.0.0",
+  "description": "Execution SDK for the Spacedeck Protocol. Submits typed intents through the 4-gate pipeline (Auth → Oracle → Jupiter → Jito) with PDA Budget Delegation.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc -w"
+  },
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

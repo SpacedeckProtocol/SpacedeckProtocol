@@ -1,0 +1,59 @@
+name: "Oracle Sentinel: Anchor Compilation"
+
+on:
+  push:
+    paths:
+      - 'packages/contracts/anchor/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: "Checkout Kingdom"
+        uses: actions/checkout@v4
+
+      - name: "Setup Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: "Install Rust Toolchain"
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: "Install Solana CLI (v3.1.14)"
+        run: |
+          for i in 1 2 3; do
+            sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.14/install)" && break
+            echo "Attempt $i failed, retrying in 5s..."
+            sleep 5
+          done
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> $GITHUB_PATH
+
+      - name: "Install pre-compiled Anchor CLI (v0.31.1)"
+        run: |
+          curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+          cargo binstall -y anchor-cli@0.31.1
+          
+      - name: "Generate Dummy Solana Keypair"
+        run: |
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+          mkdir -p ~/.config/solana
+          solana-keygen new --no-bip39-passphrase -o ~/.config/solana/id.json
+
+      - name: "Build Spacedeck Program"
+        working-directory: packages/contracts/anchor
+        run: |
+          export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
+          rm -f Cargo.lock
+          anchor keys sync
+          anchor build
+
+      - name: "Upload Artifacts (The Oracle Response)"
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacedeck-compiled-program
+          path: |
+            packages/contracts/anchor/target/deploy/spacedeck_program.so
+            packages/contracts/anchor/target/idl/spacedeck_program.json
+            packages/contracts/anchor/target/types/spacedeck_program.ts

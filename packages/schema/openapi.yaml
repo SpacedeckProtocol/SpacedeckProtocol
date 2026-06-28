@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: Spacedeck Protocol API
+  description: >
+    Execution infrastructure for autonomous agents on Solana.
+    Validates intents against a live Pyth oracle, compiles swap transactions 
+    via Jupiter, and settles atomically through Jito.
+    Auth: Ed25519 Agent Hot-Key + On-Chain PDA Budget Delegation.
+  version: 6.0.0
+  contact:
+    name: Spacedeck Protocol
+    url: https://spacedeck.xyz
+
+servers:
+  - url: http://localhost:8005
+    description: Local Universal Socket
+  - url: https://api.spacedeck.xyz
+    description: Production
+
+paths:
+  /v1/strike:
+    post:
+      summary: Execute a strike through the 4-gate pipeline
+      description: >
+        Submits a signed ExecutionRequest to the Kinetic Heart.
+        The intent passes through Auth, Oracle, Adapter, and Settlement gates.
+        Capital bounds are enforced on-chain by PDA Budget Delegation.
+      operationId: executeStrike
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecutionRequest'
+      responses:
+        '200':
+          description: Pipeline result (check status field for outcome)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KineticResponse'
+
+  /status:
+    get:
+      summary: Check Universal Socket operational status
+      operationId: getStatus
+      responses:
+        '200':
+          description: Socket status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocketStatus'
+
+components:
+  schemas:
+    ExecutionParams:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [SWAP, LP_DEPOSIT, LP_WITHDRAW]
+        asset_in:
+          type: string
+          description: Input asset symbol (e.g. USDC)
+        asset_out:
+          type: string
+          description: Output asset symbol (e.g. SOL)
+        amount_in_base:
+          type: number
+          description: Amount in base units
+        max_slippage_bps:
+          type: integer
+          default: 25
+        target_dex_route:
+          type: string
+          default: JUPITER_V1
+      required: [action, asset_in, asset_out, amount_in_base]
+
+    AuthorizationParams:
+      type: object
+      properties:
+        mode:
+          type: string
+          default: PDA_DELEGATION
+        timeout_ms:
+          type: integer
+          default: 1000
+
+    InstitutionalIntent:
+      type: object
+      properties:
+        intent_id:
+          type: string
+        agent_id:
+          type: string
+        execution_params:
+          $ref: '#/components/schemas/ExecutionParams'
+        authorization:
+          $ref: '#/components/schemas/AuthorizationParams'
+      required: [intent_id, agent_id, execution_params]
+
+    ExecutionRequest:
+      type: object
+      description: Signed execution request envelope.
+      properties:
+        payload:
+          $ref: '#/components/schemas/InstitutionalIntent'
+        signature:
+          type: string
+          pattern: '^ed25519:.+'
+          description: Agent Ed25519 signature with ed25519 prefix.
+      required: [payload, signature]
+
+    KineticResponse:
+      type: object
+      description: Deterministic response from the Kinetic Heart.
+      properties:
+        status:
+          type: string
+          enum: [ATOMIC_STRIKE_SETTLED, SETTLED_VIA_FALLBACK, SETTLEMENT_FAILURE, AUTH_REJECTED, ORACLE_HALT, ADAPTER_REJECTED]
+        tx_hash:
+          type: string
+          nullable: true
+        telemetry:
+          type: array
+          items:
+            type: string
+        siphon_fee_usd:
+          type: number
+        oracle_price:
+          type: number
+          nullable: true
+        fallback_used:
+          type: boolean
+
+    SocketStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        node:
+          type: string
+        pipeline_mode:
+          type: string
+        pda_delegation:
+          type: string
+        jito_bundle_engine:
+          type: string

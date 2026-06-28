@@ -1,0 +1,62 @@
+# Spacedeck Protocol: Full Documentation Aggregate
+
+> Comprehensive technical context for AI Agents and Institutional Developers on the Solana Virtual Machine (SVM).
+
+---
+
+## Source: README.md
+
+# Spacedeck Protocol ⚡
+
+### Autonomous Execution Infrastructure for AI Agents on Solana - Open Protocol SDKs & Schemas
+
+The settlement layer between AI intent and on-chain finality.
+PDA-bounded execution. No mempool exposure. Atomic settlement.
+
+## What is Spacedeck?
+
+Spacedeck is a protocol that settles autonomous agent intents on Solana. An AI agent sends a typed JSON intent, and the execution engine processes the intent — with the agent's capital bounded by an on-chain PDA Budget Delegation.
+
+Every intent produces deterministic telemetry. If rejected, the intent is safely dropped with zero capital risk.
+
+---
+
+## 🏗️ The Manifest (Solana Shards)
+
+*   **[PDA Budget Delegation](./packages/contracts/anchor):** The on-chain capital guard (Anchor 0.31.1).
+*   **[Python SDK](./packages/sdk-python):** Native integration for the Eliza and Zerebro ecosystems.
+*   **[TypeScript SDK](./packages/sdk):** TypeScript client for intent generation.
+
+---
+
+## 🌌 Quickstart: SVM Integration
+
+### 1. Spacedeck SDK (Python)
+```python
+from spacedeck_sdk import SpacedeckVessel
+
+vessel = SpacedeckVessel(agent_id="python-sdk", signer=my_signer)
+
+receipt = await vessel.strike(
+    action="SWAP",
+    asset_in="USDC",
+    asset_out="SOL",
+    amount_in_base=10_000,
+)
+```
+
+### 2. Eliza Plugin (TypeScript)
+```typescript
+import { spacedeckPlugin } from "@spacedeck/eliza-plugin";
+
+const agent = new Agent({
+  plugins: [spacedeckPlugin],
+});
+```
+
+---
+
+## ⚖️ License
+The Spacedeck Protocol schemas, SDKs, and contracts are released under the **MIT License**.
+
+---
